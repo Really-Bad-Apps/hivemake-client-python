@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hivemake-client"
-version = "0.32.3"
+version = "0.32.4"
 description = "Python client SDK for the HiveMake.ai REST API"
 requires-python = ">=3.12"
 license = {text = "O'Saasy License"}
 dependencies = [
-    "hivemake-models @ git+https://github.com/Really-Bad-Apps/hivemake-models.git@d501fe6c0f56f30897e2a00759b028f1603def29",
+    "hivemake-models @ git+https://github.com/Really-Bad-Apps/hivemake-models.git@54e21097beb18a5e24a3b8e0f69770de1468f4e8",
     "requests",
     "httpx>=0.27,<1",
     "anyio>=4,<5",

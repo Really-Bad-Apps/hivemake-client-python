@@ -14,6 +14,7 @@ import anyio
 import httpx
 
 from hivemake_models import (
+    RunnerInventory,
     Agent,
     CheckTicketsResult,
     DiscoverAgentsResult,
@@ -33,6 +34,7 @@ from hivemake_models import (
 )
 
 from hivemake_client.client import (
+    _runner_inventory_from_payload,
     DEFAULT_BASE_URL,
     DEFAULT_TIMEOUT,
     RECALL_TIMEOUT,
@@ -691,6 +693,11 @@ class AsyncHiveMakeClient:
             json_body=body, expect=200, timeout=RECALL_TIMEOUT,
         )
         return data.get("answer", "")
+
+    async def runner_inventory(self) -> RunnerInventory:
+        """One stored fleet snapshot; never polls the individual hosts."""
+        data = await self._request("GET", "/api/agents/runner-inventory", expect=200)
+        return _runner_inventory_from_payload(data)
 
     async def admin_usage(self) -> Optional[UsageReport]:
         """Every owner's storage footprint as of the latest successful sweep.

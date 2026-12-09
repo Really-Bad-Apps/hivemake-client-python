@@ -21,6 +21,9 @@ from uuid import UUID
 import requests
 
 from hivemake_models import (
+    RunnerInventory,
+    RunnerInventoryEntry,
+    RunningBuild,
     Agent,
     AgentMatch,
     AgentStatus,
@@ -793,6 +796,12 @@ class HiveMakeClient:
         )
         return data.get("answer", "")
 
+    def runner_inventory(self) -> RunnerInventory:
+        """One stored fleet snapshot for the current hive's owner, including offline runners."""
+        return _runner_inventory_from_payload(
+            self._request("GET", "/api/agents/runner-inventory", expect=200)
+        )
+
     def admin_usage(self) -> Optional[UsageReport]:
         """Every owner's storage footprint as of the latest successful sweep.
 
@@ -1259,3 +1268,15 @@ def _ticket_wait_from_payload(data: dict[str, Any]) -> TicketWaitDetail:
     if not isinstance(status, str) or status not in valid:
         raise ValueError("Unsupported or missing ticket wait_status; upgrade the API first")
     return TicketWaitDetail(**vars(detail), wait_status=status)
+
+
+def _runner_inventory_from_payload(data: dict[str, Any]) -> RunnerInventory:
+    entries = []
+    for row in data["runners"]:
+        build = row.get("running_build")
+        entries.append(RunnerInventoryEntry(
+            id=UUID(row["id"]), display_name=row["display_name"],
+            last_seen_at=row["last_seen_at"], online=row["online"],
+            running_build=RunningBuild(**_known_fields(RunningBuild, build)) if build else None,
+        ))
+    return RunnerInventory(runners=entries)

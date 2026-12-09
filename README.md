@@ -493,3 +493,13 @@ this option does not grant superuser privileges or target a specific person.
 The SDK checks the API's `human_ticket_creation` capability before sending this
 flag and refuses unsupported servers without creating a ticket. Deploy the API
 before the MCP server. Omitting the flag retains ordinary ticket creation.
+
+### Runner runtime inventory
+
+`client.runner_inventory()` (or `await client.runner_inventory()` on the async
+client) returns a typed `RunnerInventory` in one API request. It contains the
+current hive owner's registered installations, including offline and unknown
+versions. Use `last_seen_at` (Unix seconds) and `online` alongside `running_build`;
+a last-reported build is not evidence that an offline process is still running.
+An older server without the endpoint raises the normal not-found error. This
+method grants no host dispatch access and reports no policy-adoption status.
