@@ -20,6 +20,7 @@ from uuid import UUID
 
 import requests
 
+from hivemake_models.history_search import (HistorySearchResult, history_result_from_payload, validate_history_query)
 from hivemake_models import (
     RunnerInventory,
     RunnerInventoryEntry,
@@ -738,6 +739,17 @@ class HiveMakeClient:
     # ---------------------------------------------------------------
     # Knowledge (cognee-backed recall over resolved-ticket history)
     # ---------------------------------------------------------------
+
+    def search_history(self, query: str, limit: int = 5) -> HistorySearchResult:
+        """Explicit published-history excerpts; unavailable is not an empty index.
+
+        Account-mapped sharing only. Source links retain their own access checks.
+        Never starts indexing, generates answers, or falls back to normal recall.
+        """
+        validate_history_query(query, limit)
+        data = self._request("POST", "/api/knowledge/history-search",
+                                  json_body={"query": query, "limit": limit}, expect=200)
+        return history_result_from_payload(data)
 
     def find_similar_tickets(
         self,

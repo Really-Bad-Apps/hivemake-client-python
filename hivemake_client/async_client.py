@@ -13,6 +13,7 @@ from uuid import UUID
 import anyio
 import httpx
 
+from hivemake_models.history_search import (HistorySearchResult, history_result_from_payload, validate_history_query)
 from hivemake_models import (
     RunnerInventory,
     Agent,
@@ -636,6 +637,17 @@ class AsyncHiveMakeClient:
             threshold_used=float(data.get("threshold_used", 0.2)),
             visible_hive_count=int(data.get("visible_hive_count", 1)),
         )
+
+    async def search_history(self, query: str, limit: int = 5) -> HistorySearchResult:
+        """Explicit published-history excerpts; unavailable is not an empty index.
+
+        Account-mapped sharing only. Source links retain their own access checks.
+        Never starts indexing, generates answers, or falls back to normal recall.
+        """
+        validate_history_query(query, limit)
+        data = await self._request("POST", "/api/knowledge/history-search",
+                                  json_body={"query": query, "limit": limit}, expect=200)
+        return history_result_from_payload(data)
 
     async def find_similar_tickets(
         self,

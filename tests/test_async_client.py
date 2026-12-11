@@ -39,6 +39,7 @@ CASES = [
     ('me', (), {}, dict(agent=AGENT)),
     ('discover_agents', ('query',), {'limit': 4, 'min_score': .3}, dict(matches=[])),
     ('find_similar_tickets', ('query',), {'ticket_type': 'bug', 'limit': 4}, []),
+    ('search_history', ('query',), {'limit': 4}, dict(status='ready', matches=[])),
     ('recall_knowledge', ('query',), {}, dict(answer='answer')),
     ('admin_usage', (), {}, dict(run_id=str(uuid4()), method_version='v1', owners=[])),
     ('add_learning', ('content',), {'category': 'test', 'source_ticket_id': TICKET_ID}, dict(learning_id=str(uuid4()))),
